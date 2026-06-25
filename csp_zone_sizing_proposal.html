@@ -1,0 +1,203 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<title>CSP Zone Sizing — Proposal to Right-Size Zones</title>
+<meta name="viewport" content="width=device-width,initial-scale=1" />
+<style>
+:root{--ink:#1f2937;--mute:#6b7280;--acc:#2563eb;--good:#16a34a;--warn:#d97706;--bad:#dc2626;--line:#e5e7eb;--p2:#f4f6fa;--rec:#ecfdf5;--recb:#16a34a}
+*{box-sizing:border-box}
+body{margin:0;background:#fff;color:var(--ink);font:15px/1.55 -apple-system,Segoe UI,Roboto,Inter,sans-serif;-webkit-print-color-adjust:exact;print-color-adjust:exact}
+.wrap{max-width:920px;margin:0 auto;padding:32px 28px 60px}
+h1{font-size:25px;margin:0 0 4px}
+h2{font-size:19px;margin:34px 0 10px;padding-bottom:6px;border-bottom:2px solid var(--line)}
+h3{font-size:15px;margin:18px 0 6px;color:#374151}
+.sub{color:var(--mute);font-size:13px;margin:0 0 4px}
+.tldr{background:var(--rec);border:1px solid #a7f3d0;border-left:5px solid var(--recb);border-radius:8px;padding:16px 18px;margin:18px 0 8px}
+.tldr h3{margin:0 0 6px;color:#065f46;font-size:14px;text-transform:uppercase;letter-spacing:.5px}
+.tldr p{margin:0 0 8px}
+.tldr p:last-child{margin:0}
+.hyp{background:#eff6ff;border:1px solid #bfdbfe;border-left:5px solid var(--acc);border-radius:8px;padding:14px 18px;margin:10px 0;font-size:16px}
+table{width:100%;border-collapse:collapse;font-size:13.5px;margin:8px 0 4px}
+th,td{padding:7px 10px;border-bottom:1px solid var(--line);text-align:right}
+th:first-child,td:first-child{text-align:left}
+thead th{color:var(--mute);font-weight:600;font-size:11.5px;text-transform:uppercase;letter-spacing:.3px;border-bottom:2px solid var(--line)}
+tbody tr:nth-child(even){background:var(--p2)}
+.note{color:var(--mute);font-size:12.5px;font-style:italic;margin:4px 0 2px}
+.rec-col{background:var(--rec) !important;font-weight:600}
+.tag{display:inline-block;padding:2px 9px;border-radius:999px;font-size:11px;font-weight:700;vertical-align:middle}
+.tag.rec{background:#dcfce7;color:#15803d}.tag.opt{background:#fef3c7;color:#b45309}.tag.bad{background:#fee2e2;color:#b91c1c}
+ul{margin:6px 0 6px 0;padding-left:22px}li{margin:4px 0}
+.risk b,.assume b{color:#111}
+code{font-size:12px;background:#f1f5f9;color:#0f172a;padding:1px 5px;border-radius:3px;border:1px solid #e2e8f0}
+.big{font-size:30px;font-weight:800;line-height:1}
+.kpis{display:flex;gap:14px;flex-wrap:wrap;margin:14px 0}
+.kpi{flex:1;min-width:150px;background:var(--p2);border:1px solid var(--line);border-radius:8px;padding:12px 14px}
+.kpi .l{color:var(--mute);font-size:11px;text-transform:uppercase;letter-spacing:.4px}
+.kpi .v{font-size:22px;font-weight:800;margin-top:3px}
+.kpi .d{font-size:11.5px;color:var(--mute);margin-top:2px}
+.arrow{color:var(--good);font-weight:700}
+.foot{color:var(--mute);font-size:12px;margin-top:8px}
+details{margin:8px 0}summary{cursor:pointer;font-weight:600;color:var(--acc)}
+pre{background:#0f172a;color:#e2e8f0;padding:12px;border-radius:6px;overflow:auto;font-size:11.5px;line-height:1.4}
+@media print{.wrap{max-width:none;padding:0 8px}h2{break-after:avoid}table,.tldr,.hyp,.kpis{break-inside:avoid}}
+</style>
+</head>
+<body>
+<div class="wrap">
+
+<h1>Right-Sizing CSP Zones to Match Operating Reality</h1>
+<p class="sub">Proposal for CSP / Ops leadership · Data as of 2026-06-17 (IST) · Source: CSP service tables (Snowflake PROD_DB), hand-built SQL</p>
+
+<div class="tldr">
+  <h3>Recommendation</h3>
+  <p><b>Resize CSP zones from today's ~1.1 km grid to ~6 km zones (a ~6× enlargement).</b> Today's zones are sized to a fine mapping grid, not to how a CSP actually operates — so one CSP's single service area is split into a median of <b>~6–7 separate zones</b> that, when plotted, collapse back into a median of just <b>2 geographic clusters</b>.</p>
+  <p>At ~6 km zones: median zones per CSP drops <b>7 → 2</b>, the share of CSPs whose footprint is one contiguous blob rises <b>40% → 68%</b>, and the live (connection-bearing) zone universe consolidates from <b>3,349 → 258</b> operationally-meaningful zones.</p>
+  <p>We also present a less-aggressive <b>~4.4 km (4×)</b> option for comparison. Both materially improve on today; ~6 km is recommended because it best matches the natural 2-cluster structure.</p>
+</div>
+
+<h2>1. The hypothesis</h2>
+<div class="hyp">CSP zones are sized to a uniform mapping grid, <b>not</b> to the ground reality of CSP operations. The grid is cutting each CSP's single, contiguous service area into ~7 artificial zones.</div>
+<p>Two independent signals point to the same conclusion:</p>
+<ul>
+  <li><b>Count tell —</b> the median CSP is mapped to <b>6–7 zones</b> (mean 7.6). If zones matched operating areas, a typical CSP would map to ~1–2.</li>
+  <li><b>Geometry tell —</b> those many zones are not scattered randomly: they collapse into a median of <b>2 contiguous clusters</b>, and <b>82%</b> of a CSP's zones sit in its single largest cluster. The zones are adjacent fragments of one area, re-stitched — proof the grid is finer than the unit of operation.</li>
+</ul>
+
+<h2>2. Current state — the evidence</h2>
+
+<h3>2a. Zone universe (today, ~1.1 km / 0.01° grid)</h3>
+<table>
+<thead><tr><th>Measure</th><th>Count</th><th>What it is</th></tr></thead>
+<tbody>
+<tr><td>Total zones in grid</td><td>491,575</td><td>Full 0.01° lattice blanketing the geography</td></tr>
+<tr><td>Zones carrying ≥1 connection</td><td>3,349</td><td>The operationally-live universe</td></tr>
+<tr><td>Zones authorized to a CSP</td><td>2,923</td><td>Mapped in CSP-zone eligibility</td></tr>
+<tr><td>Avg zone size</td><td>~1.1 km</td><td>0.01°×0.01°, ≈1.2 km² per zone</td></tr>
+</tbody>
+</table>
+<p class="note">The vast majority of grid zones are empty; the business actually lives in ~3,349 zones.</p>
+
+<h3>2b. Zones mapped per CSP <span class="note">(authorized mappings · 1,084 CSPs · 8,201 pairs)</span></h3>
+<table>
+<thead><tr><th>Statistic</th><th>Zones / CSP</th></tr></thead>
+<tbody>
+<tr><td>Mean</td><td>7.57</td></tr>
+<tr><td>Median (p50)</td><td>6</td></tr>
+<tr><td>p75</td><td>9</td></tr>
+<tr><td>p90</td><td>13</td></tr>
+<tr><td>p95 / max</td><td>17 / 50</td></tr>
+</tbody>
+</table>
+<p class="note">A typical CSP is spread across ~6 zones — far more than the 1–2 a single operating area should imply.</p>
+
+<h3>2c. Connections per zone <span class="note">(3,451 connection-bearing zones)</span></h3>
+<table>
+<thead><tr><th>Statistic</th><th>Connections / zone</th></tr></thead>
+<tbody>
+<tr><td>Mean</td><td>44.6</td></tr>
+<tr><td>Median (p50)</td><td>7</td></tr>
+<tr><td>p75 / p90 / p95</td><td>29 / 108 / 231</td></tr>
+<tr><td>Max</td><td>1,567</td></tr>
+</tbody>
+</table>
+<p class="note">Severely right-skewed (mean 44.6 vs median 7): most zones are tiny, a few are huge — i.e. zones don't correspond to a consistent unit of demand.</p>
+
+<h3>2d. Zone contiguity per CSP <span class="note">(857 CSPs with &gt;3 zones · 8-way grid adjacency · connected components)</span></h3>
+<table>
+<thead><tr><th>Footprint shape</th><th>CSPs</th><th>Share</th></tr></thead>
+<tbody>
+<tr><td>1 cluster — fully contiguous</td><td>339</td><td>39.6%</td></tr>
+<tr><td>2 clusters</td><td>223</td><td>26.0%</td></tr>
+<tr><td>3 clusters</td><td>131</td><td>15.3%</td></tr>
+<tr><td>4–5 clusters</td><td>105</td><td>12.3%</td></tr>
+<tr><td>6+ clusters</td><td>59</td><td>6.9%</td></tr>
+</tbody>
+</table>
+<p class="note">Mean 2.40 clusters, median 2. The dominant pattern is "one main blob + a few adjacent fragments" — exactly what an over-fine grid produces.</p>
+
+<h2>3. Diagnosis</h2>
+<p>The three measures tell one story: <b>zones are too small → each CSP maps to ~7 of them → which re-cluster into ~2 contiguous blobs.</b> The blob is the real operating area; the 7 zones are an artifact of grid resolution. Right-sizing the zone to the operating area should take the median zone count from ~7 toward ~2.</p>
+
+<h2>4. Proposal — the new zone size</h2>
+<p>We empirically re-binned every CSP's actual zones onto progressively coarser grids and measured where the median zones-per-CSP reaches ~2 (the natural cluster count):</p>
+<table>
+<thead><tr><th>Zone side</th><th>Scale</th><th>Median zones / CSP</th></tr></thead>
+<tbody>
+<tr><td>~1.1 km (today)</td><td>1×</td><td>7</td></tr>
+<tr><td>~2.2 km</td><td>2×</td><td>4</td></tr>
+<tr><td>~3.3 km</td><td>3×</td><td>3</td></tr>
+<tr><td>~4.4 km <span class="tag opt">OPTION</span></td><td>4×</td><td>3</td></tr>
+<tr><td>~5.5 km</td><td>5×</td><td>3</td></tr>
+<tr class="rec-col"><td>~6.0–6.6 km <span class="tag rec">RECOMMENDED</span></td><td>~5.5–6×</td><td>2</td></tr>
+<tr><td>~11 km</td><td>10×</td><td>2</td></tr>
+</tbody>
+</table>
+<p><b>The median crosses to 2 at ~6 km (≈0.055–0.06°, ~36 km²).</b> This is the recommended target: it matches the natural 2-cluster footprint without over-coarsening. The <b>~4.4 km (4×)</b> option is shown as a less-aggressive alternative that already delivers most of the benefit.</p>
+
+<h2>5. Impact — zone composition before &amp; after</h2>
+<div class="kpis">
+  <div class="kpi"><div class="l">Median zones / CSP</div><div class="v">7 <span class="arrow">→ 2</span></div><div class="d">at ~6 km</div></div>
+  <div class="kpi"><div class="l">CSPs fully contiguous</div><div class="v">40% <span class="arrow">→ 68%</span></div><div class="d">at ~6 km</div></div>
+  <div class="kpi"><div class="l">Live zones</div><div class="v">3,349 <span class="arrow">→ 258</span></div><div class="d">connection-bearing, ~6 km</div></div>
+</div>
+
+<table>
+<thead><tr><th>Measure</th><th>Today (~1.1 km)</th><th>~4.4 km <span class="tag opt">4× option</span></th><th class="rec-col">~6.6 km <span class="tag rec">6× rec.</span></th></tr></thead>
+<tbody>
+<tr><td>Total grid zones</td><td>491,575</td><td>31,417</td><td class="rec-col">14,218</td></tr>
+<tr><td>Connection-bearing zones</td><td>3,349</td><td>438</td><td class="rec-col">258</td></tr>
+<tr><td>Median zones / CSP</td><td>7</td><td>3</td><td class="rec-col">2</td></tr>
+<tr><td>Mean zones / CSP (&gt;3-zone CSPs)</td><td>7.8</td><td>3.4</td><td class="rec-col">2.9</td></tr>
+<tr><td>CSPs fully contiguous</td><td>39.6%</td><td>60.4%</td><td class="rec-col">68.1%</td></tr>
+<tr><td>Median clusters / CSP</td><td>2</td><td>1</td><td class="rec-col">1</td></tr>
+<tr><td>Avg connections / live zone</td><td>44.6</td><td>349</td><td class="rec-col">593</td></tr>
+<tr><td>Median connections / live zone</td><td>7</td><td>46.5</td><td class="rec-col">69</td></tr>
+<tr><td>Max connections in a zone</td><td>1,567</td><td>11,586</td><td class="rec-col">14,483</td></tr>
+</tbody>
+</table>
+<p class="note">~152,900 connections, unchanged, redistributed into far fewer, denser, operationally-meaningful zones.</p>
+
+<h3>Contiguity distribution, before → after (at ~6.6 km)</h3>
+<table>
+<thead><tr><th>Clusters per CSP</th><th>Today</th><th>~4.4 km</th><th class="rec-col">~6.6 km</th></tr></thead>
+<tbody>
+<tr><td>1 (fully contiguous)</td><td>39.6%</td><td>60.4%</td><td class="rec-col">68.1%</td></tr>
+<tr><td>2</td><td>26.0%</td><td>24.8%</td><td class="rec-col">23.7%</td></tr>
+<tr><td>3</td><td>15.3%</td><td>11.1%</td><td class="rec-col">6.0%</td></tr>
+<tr><td>4–5</td><td>12.3%</td><td>3.0%</td><td class="rec-col">1.7%</td></tr>
+<tr><td>6+</td><td>6.9%</td><td>0.7%</td><td class="rec-col">0.5%</td></tr>
+</tbody>
+</table>
+
+<h2>6. How the change happens</h2>
+<p>This is a coordinated data migration, not a config toggle. At a high level:</p>
+<ul>
+  <li><b>Re-define the grid</b> — replace the 0.01° zone definition with the chosen ~6 km (0.06°) grid (or a density-aware variant) and generate new <code>zone_id</code>s.</li>
+  <li><b>Re-map</b> — assign every connection and every CSP-zone-eligibility row to its new zone_id (each old zone maps deterministically into exactly one new zone).</li>
+  <li><b>Migrate downstream</b> — <code>zone_id</code> is a foreign key across CSP services: Connection Lifecycle (CLS), Capacity-Coverage, Demand-Allocation (routing), Quality (scoring), and Compensation. All must be re-pointed and re-baselined together.</li>
+  <li><b>Backfill &amp; cut over</b> — populate the new zone tables, validate counts against this analysis (e.g. live zones ≈ 258), then switch reads.</li>
+  <li><b>Re-baseline metrics</b> — routing exposure, quality SLAs, and zone-level compensation thresholds are all per-zone and will rebase to the new geography.</li>
+</ul>
+
+<h2>7. Risks &amp; assumptions</h2>
+<ul class="risk">
+<li><b>Mega-zone risk.</b> Average 593 connections per new zone but the max is 14,483. Coarse zones create a few very large zones that may breach ops/quality SLAs and need sub-division — a uniform grid is a starting point, not the final map.</li>
+<li><b>Structural floor — sizing is not a cure-all.</b> The median zone count bottoms out at ~2 and never reaches 1, even at 11 km zones. After resizing, <b>~25–32% of CSPs remain multi-cluster</b> because they genuinely operate in 2+ physically separated pockets. Re-sizing fixes over-fragmentation; it cannot merge truly separate areas.</li>
+<li><b>Count-only optimization.</b> The ~6 km target was chosen to bring median zones/CSP to ~2. It optimizes a count metric, not revenue, serviceability, or SLA directly. The final size should also weigh connection density and CSP capacity.</li>
+<li><b>Migration blast radius.</b> Re-zoning touches five CSP services that key on zone_id. Routing, quality scoring, and compensation all rebaseline — sequencing and validation are non-trivial.</li>
+<li><b>Authorization vs served mismatch.</b> 3,451 zones have connections but only 2,923 are authorized — some served zones aren't in eligibility. Migration must reconcile both sets.</li>
+</ul>
+<ul class="assume">
+<li><b>Assumption: uniform square grid.</b> The analysis coarsens a square lattice uniformly. A real redesign may use density-aware or administrative boundaries — counts will then differ from those shown.</li>
+<li><b>Assumption: grid-origin invariance.</b> Bucketing uses a fixed origin; an individual CSP's count can shift ±1 with grid offset. Medians across ~850 CSPs are robust, but per-CSP figures vary.</li>
+<li><b>Assumption: point-in-time data (2026-06-17).</b> The connection set includes recent migration-day backfill; absolute counts will grow as the book grows. Ratios/medians are stable.</li>
+</ul>
+
+<h2>Appendix — methodology &amp; sources</h2>
+<p class="foot"><b>Contiguity:</b> each zone snapped to the 0.01° (or coarser) grid via its bounding box; 8-way adjacency (cells touching on edge or corner); connected components per CSP via bounded label-propagation. <b>Sizing sweep:</b> re-bin zones with <code>FLOOR(coord / (0.01·m))</code> and recount distinct cells per CSP. <b>Zone set:</b> AUTHORIZED rows in CSP zone-eligibility; <b>connections:</b> active rows in the connection-lifecycle table.</p>
+<p class="foot"><b>Sources (Snowflake PROD_DB, db 113):</b> <code>CSP_CAPACITY_COVERAGE_SERVICE…ZONES</code> (geometry), <code>…CSP_ZONE_ELIGIBILITY</code> (CSP↔zone), <code>CSP_CONNECTION_LIFECYCLE_SERVICE…CONNECTIONS</code> (connections). All figures derived from hand-written SQL against these CSP service tables — there is no semantic-layer (MCP) metric for zone geometry or contiguity, so these numbers should be read as analyst-built, not canonical KPIs. Data as of 2026-06-17, IST.</p>
+
+</div>
+</body>
+</html>

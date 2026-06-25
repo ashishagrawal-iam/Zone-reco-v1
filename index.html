@@ -1,0 +1,192 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Naming Zones in the CSP App — Recommendation</title>
+<style>
+:root{--ink:#1f2937;--mute:#6b7280;--acc:#2563eb;--good:#16a34a;--warn:#d97706;--bad:#dc2626;--line:#e5e7eb;--p2:#f4f6fa;--rec:#ecfdf5;--recb:#16a34a;--open:#dc2626;
+/* zone IDENTITY palette — deliberately NOT the state palette (no green/amber/red) */
+--zA:#4f46e5;--zB:#0d9488;--zC:#7c3aed}
+*{box-sizing:border-box}
+body{margin:0;background:#fff;color:var(--ink);font:15px/1.55 -apple-system,Segoe UI,Roboto,Inter,sans-serif;-webkit-print-color-adjust:exact;print-color-adjust:exact}
+.wrap{max-width:920px;margin:0 auto;padding:32px 28px 60px}
+h1{font-size:25px;margin:0 0 4px}
+h2{font-size:19px;margin:34px 0 10px;padding-bottom:6px;border-bottom:2px solid var(--line)}
+h3{font-size:15px;margin:18px 0 6px;color:#374151}
+.sub{color:var(--mute);font-size:13px;margin:0 0 4px}
+.tldr{background:var(--rec);border:1px solid #a7f3d0;border-left:5px solid var(--recb);border-radius:8px;padding:16px 18px;margin:18px 0 8px}
+.tldr h3{margin:0 0 6px;color:#065f46;font-size:14px;text-transform:uppercase;letter-spacing:.5px}
+.tldr p{margin:0 0 8px}.tldr p:last-child{margin:0}
+.open{background:#fef2f2;border:1px solid #fecaca;border-left:5px solid var(--open);border-radius:8px;padding:14px 18px;margin:12px 0}
+.open h3{margin:0 0 6px;color:#991b1b;font-size:13px;text-transform:uppercase;letter-spacing:.5px}
+.callout{background:#eff6ff;border:1px solid #bfdbfe;border-left:5px solid var(--acc);border-radius:8px;padding:13px 18px;margin:12px 0}
+table{width:100%;border-collapse:collapse;font-size:13.5px;margin:8px 0 4px}
+th,td{padding:7px 10px;border-bottom:1px solid var(--line);text-align:left;vertical-align:top}
+thead th{color:var(--mute);font-weight:600;font-size:11.5px;text-transform:uppercase;letter-spacing:.3px;border-bottom:2px solid var(--line)}
+tbody tr:nth-child(even){background:var(--p2)}
+.note{color:var(--mute);font-size:12.5px;font-style:italic;margin:4px 0 2px}
+ul{margin:6px 0 6px 0;padding-left:22px}li{margin:5px 0}
+code{font-size:12px;background:#f1f5f9;color:#0f172a;padding:1px 5px;border-radius:3px;border:1px solid #e2e8f0}
+.tag{display:inline-block;padding:1px 8px;border-radius:999px;font-size:10.5px;font-weight:700;vertical-align:middle;letter-spacing:.3px}
+.tag.os{background:#dbeafe;color:#1d4ed8}.tag.des{background:#fef3c7;color:#b45309}.tag.pro{background:#e5e7eb;color:#374151}
+.tag.opn{background:#fee2e2;color:#b91c1c}.tag.rec{background:#dcfce7;color:#15803d}.tag.code{background:#ede9fe;color:#6d28d9}
+.tag.repo{background:#f1f5f9;color:#0f172a}
+.kpis{display:flex;gap:14px;flex-wrap:wrap;margin:14px 0}
+.kpi{flex:1;min-width:140px;background:var(--p2);border:1px solid var(--line);border-radius:8px;padding:12px 14px}
+.kpi .l{color:var(--mute);font-size:11px;text-transform:uppercase;letter-spacing:.4px}
+.kpi .v{font-size:21px;font-weight:800;margin-top:3px}.kpi .d{font-size:11.5px;color:var(--mute);margin-top:2px}
+.arrow{color:var(--good);font-weight:700}
+.legend{font-size:11.5px;color:var(--mute);margin:6px 0 0}
+.foot{color:var(--mute);font-size:12px;margin-top:20px;border-top:1px solid var(--line);padding-top:10px}
+a{color:var(--acc)}
+.bad-ex{color:var(--bad);font-weight:600}.good-ex{color:var(--good);font-weight:600}
+/* phone mockup */
+.phone{max-width:330px;border:1px solid var(--line);border-radius:18px;padding:14px 12px;margin:14px 0;background:#fff;box-shadow:0 2px 14px rgba(0,0,0,.06)}
+.phone .ph-h{font-size:13px;color:var(--mute);margin:0 0 10px;display:flex;align-items:center;gap:6px}
+.zcard{display:flex;gap:10px;align-items:flex-start;border:1px solid var(--line);border-radius:12px;padding:10px;margin:8px 0}
+.zcard.collapsed{opacity:.78}
+.zmap{flex:0 0 56px;height:56px;border-radius:9px;border:1px solid var(--line);overflow:hidden;background:#f8fafc}
+.zbody{flex:1;min-width:0}
+.zname{font-size:16px;font-weight:700;line-height:1.2;display:flex;align-items:center;gap:7px}
+.dot{width:11px;height:11px;border-radius:50%;flex:0 0 11px;display:inline-block}
+.zcount{font-size:12.5px;color:var(--mute);margin-top:3px}
+.zelig{font-size:13.5px;font-weight:600;margin-top:6px}
+.zelig.ok{color:var(--good)}.zelig.no{color:var(--bad)}
+.bar{height:7px;border-radius:4px;background:#e5e7eb;margin-top:6px;overflow:hidden}
+.bar > i{display:block;height:100%;border-radius:4px}
+@media print{.wrap{max-width:none;padding:0 8px}h2{break-after:avoid}table,.tldr,.open,.callout,.kpis,.phone{break-inside:avoid}}
+</style>
+</head>
+<body>
+<div class="wrap">
+
+<h1>Naming Zones in the CSP App</h1>
+<p class="sub">Design recommendation · fills <code>D&amp;A&nbsp;OS Appendix&nbsp;E</code> / AI-5 (<code>[DESIGN TO FILL — zone naming scheme]</code>) · Prepared 2026-06-25 (IST)</p>
+<p class="sub">Collates: <a href="csp_zone_sizing_proposal.html">csp_zone_sizing_proposal.html</a> (sizing evidence, 2026-06-17) + <a href="zone_implementation_alignment_note.html">zone_implementation_alignment_note.html</a> (implementation changes, 2026-06-24). Grounded in repo <a href="https://github.com/wiom-tech/wiom-csp-app-apr09">wiom-csp-app-apr09</a>.</p>
+<p class="legend">Provenance: <span class="tag os">OS-CITED</span> locked OS clause · <span class="tag repo">REPO</span> verified in app code · <span class="tag des">DESIGN</span> this recommendation · <span class="tag opn">OPEN</span> decision for you</p>
+
+<div class="tldr">
+<h3>Recommendation in 60 seconds</h3>
+<p><b>Don't give zones a single name — give them a three-layer identity.</b> (1)&nbsp;<b><code>zone_id</code></b> stays the system-canonical, grid-derived key (internal only). (2)&nbsp;A CSP-facing <b>area name</b> = one <b>system-chosen anchor locality</b>, in Hindi, scoped to that one CSP. (3)&nbsp;A mandatory <b>visual cue</b> — a mini-map of the CSP's own connections + a non-state identity colour — which is what the CSP actually <em>learns</em> the area from.</p>
+<p>This resolves the conflict between your note ("system-language, not local-language") and the app's locked rule (locality name, never the word "zone"): <b>"system-language" = system-<em>assigned</em> and standardised, rendered in Hindi — not a code, and not a name the CSP must already know.</b> The map carries identity; the name is just a sayable handle for phone calls with the Wiom team.</p>
+<p><b>One thing to flag up front:</b> the resize makes the median CSP a <b>2-zone</b> CSP. The app today treats multi-zone as a 5% edge case deferred to v2 (<code>EX-V2-01</code>). That deferral no longer holds — multi-zone naming must ship <em>with</em> the migration, not after.</p>
+</div>
+
+<h2>1. What we're collating</h2>
+<table>
+<thead><tr><th>Source</th><th>Says</th><th>Leaves open</th></tr></thead>
+<tbody>
+<tr><td><b>Sizing proposal</b><br><span class="note">2026-06-17</span></td><td>Zones are too fine (0.01°/~1.1&nbsp;km). Resize to <b>~6&nbsp;km</b>: median zones/CSP <b>7&nbsp;→&nbsp;2</b>, live zones <b>3,349&nbsp;→&nbsp;258</b>, 68% of CSPs become one contiguous blob.</td><td>What the fewer, larger zones are <em>called</em>.</td></tr>
+<tr><td><b>Alignment note</b><br><span class="note">2026-06-24</span></td><td>Four changes: resize · <b>rename</b> · re-display · proximity. Rename must be a <b>reduced-count, system-language, learnable</b> scheme reinforced by a <b>visual cue</b>. Tagged <span class="tag des">DESIGN</span>, owner Design (AI-5), lands in <code>Appendix&nbsp;E</code>.</td><td><code>[DESIGN TO FILL — zone naming scheme]</code> — <b>this document.</b></td></tr>
+<tr><td><b>Repo</b> <span class="tag repo">REPO</span><br><span class="note">wiom-csp-app-apr09</span></td><td>The naming layer <b>already exists</b> and already ships locality names (see §2).</td><td>How it must change for 6&nbsp;km + multi-zone.</td></tr>
+</tbody>
+</table>
+
+<h2>2. What the app does today <span class="tag repo">REPO</span></h2>
+<p>The starting point is not a blank slate. The Exposure drilldown already models and displays zones:</p>
+<ul>
+<li><b>Data model.</b> <code>ZoneData</code> / <code>ZoneDto</code> carry <code>zone_id</code> (e.g. <code>ZONE-001</code>, internal) <em>and</em> <code>zone_name</code> — a <b>locality place-name</b> sourced from Capacity &amp; Coverage OS v1.8. <span class="note">core/model/.../DrilldownData.kt · core/network/.../HomeApiService.kt</span></li>
+<li><b>Today's de-facto scheme = the locality.</b> Live mock names: <span class="good-ex">"Sector 15-20, Noida"</span>, <span class="good-ex">"Sector 21-30, Noida"</span>, <span class="good-ex">"Palam Vihar"</span>, <span class="good-ex">"Dwarka South"</span>. <span class="note">exposure__with_zones.json</span></li>
+<li><b>Locked language rule.</b> The words <b>"zone" / "area" / "territory" are banned</b> from CSP-facing text. Multi-zone stacks one block per locality with the <b>plain locality name as the label</b>, worst-state expanded. <span class="note">Exposure_Drilldown_Amendment_v1.1_LOCKED §8.8 + language rules</span> <span class="tag os">OS-CITED</span></li>
+<li><b>Multi-zone is deferred.</b> Treated as a ~5% edge case, parked at v2. <span class="note">EX-V2-01 · TODO_V2_Features.md</span></li>
+<li><b>Ownership gap.</b> <code>GS-14</code>: <em>no OS formally owns <code>locality</code></em> — the gateway joins it from zone master-data, "Capacity OS by adjacency until formalised." <span class="note">sc_assurance_strip_v2.md</span></li>
+</ul>
+<p class="note">So the question isn't "invent a name" — it's "evolve <code>zone_name</code> from an informal locality string into a governed, system-assigned scheme that survives the 6&nbsp;km resize and the move from 5%-multi-zone to median-2-zone."</p>
+
+<h2>3. Why "just use the locality name" breaks at 6&nbsp;km</h2>
+<table>
+<thead><tr><th>At ~1.1&nbsp;km (today)</th><th>At ~6&nbsp;km (after resize)</th></tr></thead>
+<tbody>
+<tr><td>A zone ≈ one locality, so the locality name fits.</td><td>A zone spans <b>several</b> localities (~36&nbsp;km²). "Sector 15-20" no longer describes it — and listing all of them is unreadable.</td></tr>
+<tr><td>Multi-zone is rare (5%); naming rarely competes.</td><td>Median CSP has <b>2</b> zones — names must <b>tell apart</b> at a glance, routinely.</td></tr>
+<tr><td>The CSP roughly knows the local name.</td><td>One zone may cross names the CSP <em>disputes or doesn't use</em> — exactly the "name they must already know" trap the note warns against.</td></tr>
+<tr><td>Grid is stable enough.</td><td>A re-grid is a major version bump (<code>CC&nbsp;OS §2.4</code>); names keyed to today's localities won't survive it cleanly.</td></tr>
+</tbody>
+</table>
+
+<h2>4. The recommendation — a three-layer identity <span class="tag des">DESIGN</span></h2>
+<p>Stop treating "the zone name" as one field. Separate the <em>system key</em>, the <em>spoken handle</em>, and the <em>thing the CSP recognises</em>.</p>
+
+<table>
+<thead><tr><th>Layer</th><th>What</th><th>Audience</th><th>Form</th></tr></thead>
+<tbody>
+<tr><td><b>1. <code>zone_id</code></b><br><span class="tag code">SYSTEM KEY</span></td><td>Canonical, globally-unique, <b>grid-derived</b> so it's reproducible across re-grids. Already exists — formalise its structure in <code>Appendix&nbsp;E</code>.</td><td>Eng, ops, support, analytics (<code>zone_id</code>/<code>subzone_id</code> already tracked).</td><td><code>Z6-{cell}</code> e.g. <code>Z6-28R7</code> (encodes the 0.06° cell / geohash prefix). <b>Never shown to the CSP.</b></td></tr>
+<tr><td><b>2. Area name</b><br><span class="tag rec">CSP-FACING</span></td><td>One <b>system-chosen anchor</b> — the single highest-connection locality at the zone's centroid — in Hindi. <b>Scoped to the CSP</b> (only needs to be unique among <em>their</em> 1–3 zones, not globally).</td><td>CSP — as a <em>sayable handle</em>.</td><td>Devanagari place-word, no "zone/area" suffix. e.g. <span class="good-ex">द्वारका</span>, <span class="good-ex">पालम</span>.</td></tr>
+<tr><td><b>3. Visual cue</b><br><span class="tag rec">CSP-FACING</span></td><td>What the CSP actually <b>learns the area from</b>: a mini-map of <em>their own connections</em> + a stable non-state identity colour + their connection count here.</td><td>CSP — recognition, literacy-independent.</td><td>Map thumbnail + colour pin + "यहाँ आपके N कनेक्शन".</td></tr>
+</tbody>
+</table>
+<div class="callout"><b>Why the map, not the name, does the heavy lifting.</b> The note's requirement — "a visual cue the CSP <em>learns</em> the zone from, not a name they must already know" — is satisfied by the map, not by clever text. A picture of <em>your</em> houses on a street you recognise is unambiguous regardless of what anyone calls the locality, and it needs no literacy. The name is just so the CSP and the Wiom team can refer to it on a phone call.</div>
+
+<h2>5. The naming rules (the scheme that lands in Appendix&nbsp;E) <span class="tag des">DESIGN</span></h2>
+<ol>
+<li><b>System-assigned, not CSP-entered, not free-form.</b> The system picks the anchor deterministically = the connection-weighted centroid's nearest known locality. Same input → same name, everywhere. <em>This is what "system-language" means.</em></li>
+<li><b>One anchor per zone.</b> Never concatenate the localities a 6&nbsp;km zone spans. Pick the one most CSP connections sit nearest to.</li>
+<li><b>Rendered in Hindi</b> (Devanagari), per the app's Hindi-first rule. "System-language" governs <em>how the name is chosen</em>, not which script it's in.</li>
+<li><b>Scoped per CSP.</b> The CSP only ever sees their own 1–3 zones, so the name only needs to disambiguate <em>within that set</em>. Global uniqueness is <code>zone_id</code>'s job, not the name's.</li>
+<li><b>Never the words</b> ज़ोन / zone / area / क्षेत्र / इलाका-as-a-system-noun. The anchor place-word stands alone — consistent with the locked §8.8.</li>
+<li><b>Disambiguate by direction, then number.</b> If two of a CSP's zones resolve to the same anchor, append a <b>system-computed cardinal direction</b> (<span class="good-ex">द्वारका&nbsp;–&nbsp;उत्तर</span> / <span class="good-ex">द्वारका&nbsp;–&nbsp;दक्षिण</span>). Use a number only as a last resort — <span class="bad-ex">क्षेत्र&nbsp;1 / क्षेत्र&nbsp;2</span> feels bureaucratic and territorial, the opposite of "identity."</li>
+<li><b>Identity colour ≠ state colour.</b> The app already uses green/amber/red for eligibility. Zone-identity colours must come from a <b>separate palette</b> (indigo / teal / violet…) so "the blue one" never collides with "the red (blocked) one."</li>
+<li><b>Sticky across re-calibrations; changes only on a re-grid.</b> A monthly cap recalibration must <em>not</em> rename a zone. Only a major-version re-grid may, and then with an in-app transition: <span class="good-ex">"आपके इलाके का नाम अपडेट हुआ है"</span>.</li>
+</ol>
+
+<h2>6. What it looks like — worked example</h2>
+<p>A CSP serving two zones around Dwarka. Names are handles; the map + colour + count are the identity.</p>
+
+<div class="phone">
+<p class="ph-h">📍 नया काम — आपके दो इलाके</p>
+
+<div class="zcard">
+  <div class="zmap">
+    <svg viewBox="0 0 56 56" width="56" height="56" xmlns="http://www.w3.org/2000/svg">
+      <rect width="56" height="56" fill="#eef2ff"/>
+      <path d="M8 14 L40 9 L49 30 L34 47 L11 41 Z" fill="#c7d2fe" stroke="#4f46e5" stroke-width="1.6"/>
+      <g fill="#4f46e5"><circle cx="20" cy="22" r="1.7"/><circle cx="28" cy="19" r="1.7"/><circle cx="33" cy="27" r="1.7"/><circle cx="24" cy="30" r="1.7"/><circle cx="30" cy="34" r="1.7"/><circle cx="18" cy="29" r="1.7"/></g>
+    </svg>
+  </div>
+  <div class="zbody">
+    <div class="zname"><span class="dot" style="background:var(--zA)"></span>द्वारका</div>
+    <div class="zcount">यहाँ आपके 25 कनेक्शन</div>
+    <div class="zelig ok">✓ नया काम मिल सकता है</div>
+    <div class="bar"><i style="width:67%;background:var(--good)"></i></div>
+  </div>
+</div>
+
+<div class="zcard collapsed">
+  <div class="zmap">
+    <svg viewBox="0 0 56 56" width="56" height="56" xmlns="http://www.w3.org/2000/svg">
+      <rect width="56" height="56" fill="#ecfeff"/>
+      <path d="M12 10 L44 16 L47 38 L26 48 L9 33 Z" fill="#99f6e4" stroke="#0d9488" stroke-width="1.6"/>
+      <g fill="#0d9488"><circle cx="22" cy="20" r="1.7"/><circle cx="31" cy="24" r="1.7"/><circle cx="27" cy="31" r="1.7"/><circle cx="19" cy="29" r="1.7"/><circle cx="34" cy="33" r="1.7"/></g>
+    </svg>
+  </div>
+  <div class="zbody">
+    <div class="zname"><span class="dot" style="background:var(--zB)"></span>पालम</div>
+    <div class="zcount">यहाँ आपके 18 कनेक्शन</div>
+    <div class="zelig ok">✓ नया काम मिल सकता है</div>
+    <div class="bar"><i style="width:60%;background:var(--good)"></i></div>
+  </div>
+</div>
+</div>
+<p class="note">Worst-state zone expanded by default; others collapsed to the eligibility line (locked §8.8 behaviour, retained). The CSP learns "मेरा द्वारका वाला" / "मेरा पालम वाला" from the map + colour the first time — and can say it to the Wiom team without ever knowing a code or a disputed boundary name.</p>
+
+<h2>7. Decisions &amp; dependencies for you</h2>
+<div class="open">
+<h3>D-1 · Confirm the reading of "system-language" <span class="tag opn">OPEN</span></h3>
+<p>This recommendation reads it as <b>system-assigned + standardised, rendered in Hindi</b> (an anchor name) — <em>not</em> an abstract code (<span class="bad-ex">Z-04</span>) and <em>not</em> the locals' informal name. If you intended literal codes, say so — but codes fail the Hindi-first, phone-sayable, low-literacy test for Bharat CSPs and re-introduce territory feel. <b>Recommendation: anchor-name + visual cue.</b></p>
+</div>
+<table>
+<thead><tr><th>ID</th><th>Dependency / decision</th><th>Owner</th></tr></thead>
+<tbody>
+<tr><td>D-2</td><td><b>Re-open <code>EX-V2-01</code>.</b> Median 2 zones/CSP means multi-zone rendering + naming is no longer a v2 edge case — it ships on Track&nbsp;B alongside the migration.</td><td>Product + Design</td></tr>
+<tr><td>D-3</td><td><b>Close <code>GS-14</code>.</b> Design owns the <em>scheme</em> (AI-5); Capacity &amp; Coverage OS must own the <b>anchor master-data</b> that populates <code>zone_name</code>. Naming can't be governed until that ownership is formal.</td><td>Capacity OS</td></tr>
+<tr><td>D-4</td><td><b><code>zone_id</code> structure in Appendix&nbsp;E.</b> Adopt a grid-derived ID so re-grids are reproducible and the ID is stable independent of the display name.</td><td>D&amp;A&nbsp;OS + Eng</td></tr>
+<tr><td>D-5</td><td><b>Map asset feasibility.</b> The visual cue needs a per-zone, per-CSP mini-map with the CSP's connection points. Confirm the tiles/geometry source and offline behaviour (<code>OFFLINE_STRATEGY.md</code>).</td><td>Eng + Design</td></tr>
+</tbody>
+</table>
+
+<p class="foot">Sources: CSP Zone Sizing proposal (2026-06-17) · Zone Implementation alignment note (2026-06-24) · repo <a href="https://github.com/wiom-tech/wiom-csp-app-apr09">wiom-tech/wiom-csp-app-apr09</a> — ZoneData/ZoneDto, Exposure_Drilldown_Amendment_v1.1_LOCKED §8.8 + language rules, sc_assurance_strip_v2.md (GS-14), exposure__with_zones.json, TODO_V2_Features.md (EX-V2-01). <span class="tag os">OS-CITED</span> items carry a locked-OS clause; <span class="tag des">DESIGN</span> / <span class="tag opn">OPEN</span> items are this note's proposals, not locked truth. Wiom Internal.</p>
+
+</div>
+</body>
+</html>

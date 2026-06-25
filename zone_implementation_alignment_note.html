@@ -1,0 +1,165 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Zone Implementation — Alignment Note for Leadership</title>
+<style>
+:root{--ink:#1f2937;--mute:#6b7280;--acc:#2563eb;--good:#16a34a;--warn:#d97706;--bad:#dc2626;--line:#e5e7eb;--p2:#f4f6fa;--rec:#ecfdf5;--recb:#16a34a;--open:#dc2626}
+*{box-sizing:border-box}
+body{margin:0;background:#fff;color:var(--ink);font:15px/1.55 -apple-system,Segoe UI,Roboto,Inter,sans-serif;-webkit-print-color-adjust:exact;print-color-adjust:exact}
+.wrap{max-width:920px;margin:0 auto;padding:32px 28px 60px}
+h1{font-size:25px;margin:0 0 4px}
+h2{font-size:19px;margin:34px 0 10px;padding-bottom:6px;border-bottom:2px solid var(--line)}
+h3{font-size:15px;margin:18px 0 6px;color:#374151}
+.sub{color:var(--mute);font-size:13px;margin:0 0 4px}
+.tldr{background:var(--rec);border:1px solid #a7f3d0;border-left:5px solid var(--recb);border-radius:8px;padding:16px 18px;margin:18px 0 8px}
+.tldr h3{margin:0 0 6px;color:#065f46;font-size:14px;text-transform:uppercase;letter-spacing:.5px}
+.tldr p{margin:0 0 8px}.tldr p:last-child{margin:0}
+.open{background:#fef2f2;border:1px solid #fecaca;border-left:5px solid var(--open);border-radius:8px;padding:14px 18px;margin:12px 0}
+.open h3{margin:0 0 6px;color:#991b1b;font-size:13px;text-transform:uppercase;letter-spacing:.5px}
+.callout{background:#eff6ff;border:1px solid #bfdbfe;border-left:5px solid var(--acc);border-radius:8px;padding:13px 18px;margin:12px 0}
+table{width:100%;border-collapse:collapse;font-size:13.5px;margin:8px 0 4px}
+th,td{padding:7px 10px;border-bottom:1px solid var(--line);text-align:left;vertical-align:top}
+thead th{color:var(--mute);font-weight:600;font-size:11.5px;text-transform:uppercase;letter-spacing:.3px;border-bottom:2px solid var(--line)}
+tbody tr:nth-child(even){background:var(--p2)}
+.num td:nth-child(n+2),.num th:nth-child(n+2){text-align:right}
+.note{color:var(--mute);font-size:12.5px;font-style:italic;margin:4px 0 2px}
+ul{margin:6px 0 6px 0;padding-left:22px}li{margin:5px 0}
+code{font-size:12px;background:#f1f5f9;color:#0f172a;padding:1px 5px;border-radius:3px;border:1px solid #e2e8f0}
+.tag{display:inline-block;padding:1px 8px;border-radius:999px;font-size:10.5px;font-weight:700;vertical-align:middle;letter-spacing:.3px}
+.tag.os{background:#dbeafe;color:#1d4ed8}
+.tag.des{background:#fef3c7;color:#b45309}
+.tag.pro{background:#e5e7eb;color:#374151}
+.tag.opn{background:#fee2e2;color:#b91c1c}
+.kpis{display:flex;gap:14px;flex-wrap:wrap;margin:14px 0}
+.kpi{flex:1;min-width:140px;background:var(--p2);border:1px solid var(--line);border-radius:8px;padding:12px 14px}
+.kpi .l{color:var(--mute);font-size:11px;text-transform:uppercase;letter-spacing:.4px}
+.kpi .v{font-size:21px;font-weight:800;margin-top:3px}
+.kpi .d{font-size:11.5px;color:var(--mute);margin-top:2px}
+.arrow{color:var(--good);font-weight:700}
+.legend{font-size:11.5px;color:var(--mute);margin:6px 0 0}
+.foot{color:var(--mute);font-size:12px;margin-top:20px;border-top:1px solid var(--line);padding-top:10px}
+a{color:var(--acc)}
+@media print{.wrap{max-width:none;padding:0 8px}h2{break-after:avoid}table,.tldr,.open,.callout,.kpis{break-inside:avoid}}
+</style>
+</head>
+<body>
+<div class="wrap">
+
+<h1>Zone Implementation — Changes for Alignment</h1>
+<p class="sub">Leadership alignment note · CSP / Connectivity platform · Prepared 2026-06-24 (IST)</p>
+<p class="sub">Companion data pack: <a href="csp_zone_sizing_proposal.html">csp_zone_sizing_proposal.html</a> (zone re-sizing evidence, data as of 2026-06-17)</p>
+<p class="legend">Provenance: <span class="tag os">OS-CITED</span> grounded in a locked OS clause · <span class="tag des">DESIGN</span> design-owned · <span class="tag pro">PRODUCT</span> product/context · <span class="tag opn">OPEN</span> decision not yet taken</p>
+
+<div class="tldr">
+<h3>In 60 seconds</h3>
+<p>Today's zone is a legacy <strong>JioIQ demand-estimation grid (0.01°, ~1.1&nbsp;km)</strong> repurposed as the operational unit. It does not meet the zone's stated purpose and it fragments each CSP's single operating area into a median of ~7 zones — which is what confuses CSPs on the ground.</p>
+<p>We are aligning <strong>four changes</strong>: (1) <strong>resize</strong> the zone unit 1×→6× (~6&nbsp;km) and recompute demand estimation against it; (2) <strong>rename</strong> zones to a reduced-count, system-language scheme; (3) <strong>re-display</strong> zones on the CSP app with a visual cue the CSP learns the zone from; (4) take an <strong>open decision on proximity</strong> in routing, now newly required by the resize.</p>
+<p>The resize is a <strong>coordinated single cut-over</strong> across five OSes; rename + re-display + demand recompute run on a parallel track; proximity is gated behind a D&amp;A&nbsp;OS amendment and must not block the migration.</p>
+</div>
+
+<h2>1. Objective</h2>
+<p>Align leadership to a set of changes in <strong>how zones are implemented</strong> — the data loaded against them and how they are communicated to the CSP — and to the cross-OS work each change triggers. This note records decisions taken, dependencies owned elsewhere, and the one decision still open.</p>
+
+<h2>2. What a zone is, and what it must communicate</h2>
+<p><span class="tag os">OS-CITED</span> A zone is the smallest geographic boundary within which allocation operates; Capacity &amp; Coverage OS defines zones, Demand &amp; Allocation OS routes within them (<code>CC OS §2.4</code>, <code>D&amp;A OS §2.4</code>). Every serviceable address maps to exactly one active zone — no overlap, no orphan addresses (<code>CC OS §2.4</code>). The zone exists so that four supply questions have one system-defined answer: where service is structurally possible, which CSPs are authorised to serve there, how much load each can absorb (<code>P46</code>), and whether structural redundancy is present (<code>CC OS §1</code>).</p>
+
+<table>
+<thead><tr><th>The zone must communicate…</th><th>To whom</th><th>What it asserts</th></tr></thead>
+<tbody>
+<tr><td>"This is your operating area"</td><td>CSP</td><td>The contiguous patch a CSP recognises as its own — identity, not territory entitlement (<code>P7</code>, <code>INV-DAO-08</code>). <span class="tag os">OS-CITED</span></td></tr>
+<tr><td>"Service is possible here / who may serve"</td><td>System</td><td>Routing scope + CSP-zone eligibility (<code>D&amp;A OS §2.4</code>, <code>§4.2</code>). <span class="tag os">OS-CITED</span></td></tr>
+<tr><td>"How much demand sits here"</td><td>System</td><td>Demand estimation / <code>ZONE_DEMAND_PRESSURE</code> feeding capacity planning (<code>D&amp;A OS §7</code> → CC OS). <span class="tag os">OS-CITED</span></td></tr>
+</tbody>
+</table>
+<p class="note">Nomenclature follows from the first row: a zone name is a label the CSP <em>learns</em> as its area, so it must be in system language, not local language, and reinforced by a visual cue on the app — not a name the CSP must already know.</p>
+
+<h2>3. Why today's implementation fails that purpose</h2>
+<p><span class="tag pro">PRODUCT</span> Zones were originally seeded from <strong>JioIQ zone information available at 1×1 resolution</strong>, legacy data built for demand planning and estimation. That lattice (the 0.01° / ~1.1&nbsp;km grid) was adopted as the operational zone unit. A grid sized for demand estimation is not sized for how a CSP operates.</p>
+<p><span class="tag pro">PRODUCT</span> The consequence, evidenced in the companion pack: the median CSP is mapped to ~6–7 zones (mean 7.6) which, when plotted, collapse back into a median of just <strong>2 contiguous clusters</strong> — i.e. the grid is finer than the unit of operation, slicing one real operating area into ~7 artefacts. This is the source of CSP confusion: the system's idea of "a zone" does not match the CSP's operational reality.</p>
+
+<h2>4. The four changes</h2>
+
+<h3>4.1 Resize the zone unit — 1× → 6× (~6&nbsp;km) <span class="tag pro">PRODUCT</span></h3>
+<div class="kpis">
+<div class="kpi"><div class="l">Median zones / CSP</div><div class="v">7 <span class="arrow">→</span> 2</div><div class="d">matches natural footprint</div></div>
+<div class="kpi"><div class="l">CSPs fully contiguous</div><div class="v">40% <span class="arrow">→</span> 68%</div><div class="d">one blob, not fragments</div></div>
+<div class="kpi"><div class="l">Live (conn-bearing) zones</div><div class="v">3,349 <span class="arrow">→</span> 258</div><div class="d">operationally meaningful</div></div>
+</div>
+<p>Adopt the ~6&nbsp;km grid (≈0.055–0.06°, ~36&nbsp;km²) as the single zone unit. ~152,900 connections are unchanged, redistributed into fewer, denser zones (avg 44.6 → 593 connections per live zone). A less-aggressive ~4.4&nbsp;km (4×) option exists; 6× is the recommendation in the data pack because it best matches the 2-cluster reality. <span class="tag pro">PRODUCT</span></p>
+<p><strong>Demand estimation (TAM) recompute.</strong> The demand figure loaded against each zone is topology-domain data; <strong>Capacity &amp; Coverage OS owns its recompute</strong> against the new zone denominator (<code>CC OS §1</code>, Topology Domain). The derived demand/supply ratio <code>ZONE_DEMAND_PRESSURE</code> re-bases automatically once the denominator changes (<code>D&amp;A OS §7</code>). <span class="tag os">OS-CITED</span></p>
+
+<h3>4.2 Rename zones — reduced count, system-language scheme <span class="tag des">DESIGN</span></h3>
+<p>With ~258 live zones rather than 3,349, zones can carry a standard, learnable, <strong>system-language</strong> nomenclature (not local-language). The naming scheme is design-owned and to be filled in: <code>[DESIGN TO FILL — zone naming scheme]</code>. This is the open slot in <code>D&amp;A OS Appendix E</code> ("Zone ID structure and naming convention", currently TBD) — the scheme lands there. <span class="tag os">OS-CITED</span> · <span class="tag des">DESIGN</span></p>
+
+<h3>4.3 Re-display zones on the CSP app <span class="tag des">DESIGN</span></h3>
+<p>Update how zones are shown on the interface: the new sizing, the new names, and a <strong>visual cue</strong> through which the CSP learns its zone from the app itself. The display is the CSP's primary route to understanding "my area" (the identity assertion in §2). Design-owned: <code>[DESIGN TO FILL — UI treatment + visual cue]</code>. <span class="tag des">DESIGN</span></p>
+
+<div class="open">
+<h3>4.4 Proximity in routing — OPEN DECISION <span class="tag opn">OPEN</span></h3>
+<p>At ~1.1&nbsp;km, "same zone" approximated "near" for free, so routing carried no explicit proximity term. At ~6&nbsp;km that no longer holds — two points in one zone can be ~6&nbsp;km apart. <span class="tag os">OS-CITED</span> D&amp;A&nbsp;OS cannot patch this implicitly: it <em>cannot infer adjacency, proximity, or overlap</em> and stays zone-contained unless Capacity&nbsp;OS issues an explicit signal (<code>TRD-DAO-04</code>).</p>
+<p><strong>The decision to be taken:</strong> whether — and how — proximity enters routing (e.g. as an eligibility <em>gate</em>, a within-band <em>ranking</em> term, or both), measured from which anchor, owned by which OS. This is recorded as an action item (§6, AI-7); it is <strong>not recommended in this note</strong>. Any option that changes the routing pipeline is a <strong>D&amp;A&nbsp;OS amendment</strong> sitting adjacent to <code>INV-DAO-14</code> (categorical quality-band precedence) and <code>§3.5</code> (customer-experience-maximising), requiring founder sign-off — not a calibration change.</p>
+</div>
+
+<h2>5. Cross-OS impact</h2>
+<p>Resizing the zone object re-bases every system that keys off <code>zone_id</code>. Two OSes carry the load.</p>
+
+<h3>5.1 Demand &amp; Allocation OS <span class="tag os">OS-CITED</span></h3>
+<table>
+<thead><tr><th>Dependency</th><th>Cite</th><th>Effect of resize · action</th></tr></thead>
+<tbody>
+<tr><td>Routing is zone-contained; proximity un-inferrable</td><td><code>§2.4</code>, <code>TRD-DAO-04</code></td><td>"Same zone" ≠ near. Drives the open proximity decision (§4.4 / AI-7).</td></tr>
+<tr><td>Stage 1: <code>zone_id = connection.zone_id</code></td><td><code>§4.3</code></td><td>Every connection's <code>zone_id</code> re-mapped. D&amp;A treats it as fixed-for-life; CL&amp;nbsp;OS §2.2 carries it as a data attribute validated against a Capacity&nbsp;OS <code>ZONE_DEFINITION</code>. Needs an explicit re-point + re-validation, not a silent update.</td></tr>
+<tr><td>Exposure State per CSP <strong>per zone</strong></td><td><code>§4.2</code></td><td>7→2 zones/CSP; all exposure records recomputed.</td></tr>
+<tr><td>Zone Share / concentration threshold</td><td><code>§4.2</code>, <code>P194</code></td><td>Coarser zones dilute each CSP's share → local monopolies can be masked. Recalibrate (AI-6).</td></tr>
+<tr><td>Replaceability floor + single-provider continuity</td><td><code>INV-DAO-16</code>, <code>§4.3 S2</code></td><td>Far fewer single-CSP zones → the <code>P11</code> replaceability guarantee weakens at the coarse grain. Recalibrate (AI-6).</td></tr>
+<tr><td>Offer-conversion tracking per zone</td><td><code>§4.4</code>, <code>P_DA_MIN_SAMPLE</code></td><td>Windows aggregate more offers; sample thresholds need recalibration.</td></tr>
+<tr><td>Zone naming + cross-zone directive</td><td><code>Appendix E</code> (TBD)</td><td>Nomenclature scheme (§4.2) lands here. "If zone definitions are ambiguous, everything collapses."</td></tr>
+</tbody>
+</table>
+
+<h3>5.2 Capacity &amp; Coverage OS <span class="tag os">OS-CITED</span></h3>
+<table>
+<thead><tr><th>Dependency</th><th>Cite</th><th>Effect of resize · action</th></tr></thead>
+<tbody>
+<tr><td>P46 capacity cap per CSP <strong>per zone</strong></td><td><code>P46</code>, <code>§2.5</code>, <code>ASM-DAO-05</code></td><td>Caps tuned for ~45-conn zones are meaningless at ~593. Full re-baseline (Capacity&nbsp;OS owns calibration). Initial-cap floor <code>P65</code> re-derived.</td></tr>
+<tr><td>Zone Classification ZC-A/B/C</td><td><code>§2.6</code>, <code>P59</code></td><td>Every new zone reclassified; <code>P72</code> min-connection gate re-evaluated.</td></tr>
+<tr><td>Demand estimation / <code>ZONE_DEMAND_PRESSURE</code></td><td><code>§1</code></td><td>TAM recompute against new denominator. Capacity&nbsp;OS owns (§4.1).</td></tr>
+<tr><td>Zone versioning &amp; propagation</td><td><code>§2.4</code></td><td>A 6× re-grid is a major version bump. Boundary changes propagate to D&amp;A at next cycle boundary; active allocations continue under the prior version until propagation completes — cut-over must respect this, no mid-cycle disruption.</td></tr>
+<tr><td>Effective coverage per <strong>subzone</strong></td><td><code>§1</code></td><td>Coverage truth is tracked below the zone; confirm subzone grain still resolves under a 6× zone.</td></tr>
+</tbody>
+</table>
+<p class="note">Also re-pointed at cut-over per the data pack §6: Connection Lifecycle (CLS), Quality (scoring) and Compensation all carry <code>zone_id</code> as a foreign key and migrate together.</p>
+
+<h2>6. Action items &amp; owners</h2>
+<table>
+<thead><tr><th>ID</th><th>Action</th><th>Owner</th><th>Type</th></tr></thead>
+<tbody>
+<tr><td>AI-1</td><td>Re-define grid to ~6&nbsp;km (0.06°); generate new <code>zone_id</code>s</td><td>Capacity OS / Eng</td><td><span class="tag pro">PRODUCT</span></td></tr>
+<tr><td>AI-2</td><td>Re-map every connection + CSP-zone-eligibility row to new <code>zone_id</code>; re-point CLS / Quality / Compensation FKs</td><td>Eng</td><td><span class="tag os">OS-CITED</span></td></tr>
+<tr><td>AI-3</td><td>Recompute demand estimation (TAM) against new zones</td><td>Capacity OS</td><td><span class="tag os">OS-CITED</span></td></tr>
+<tr><td>AI-4</td><td>Re-baseline <code>P46</code> caps + <code>P65</code> floor; reclassify ZC-A/B/C for all new zones</td><td>Capacity OS</td><td><span class="tag os">OS-CITED</span></td></tr>
+<tr><td>AI-5</td><td>Define system-language naming scheme (Appendix E) + UI re-display with visual cue</td><td>Design</td><td><span class="tag des">DESIGN</span></td></tr>
+<tr><td>AI-6</td><td>Recalibrate concentration / replaceability (<code>P194</code>, <code>INV-DAO-16</code>) for the new grain — ready at cut-over</td><td>D&amp;A OS</td><td><span class="tag os">OS-CITED</span></td></tr>
+<tr><td>AI-7</td><td><strong>Take the proximity-in-routing decision</strong> (gate / rank / both, anchor, owner); if adopted, raise as D&amp;A OS amendment for founder sign-off</td><td>Product + Satyam</td><td><span class="tag opn">OPEN</span></td></tr>
+<tr><td>AI-8</td><td>Backfill new zone tables; validate counts against data pack (live zones ≈ 258); cut over at cycle boundary</td><td>Eng</td><td><span class="tag pro">PRODUCT</span></td></tr>
+</tbody>
+</table>
+
+<h2>7. Sequencing</h2>
+<div class="callout">
+<strong>Track A — Data migration (coordinated single cut-over).</strong> AI-1 → AI-2 → AI-3, AI-4, AI-6 (re-baselines, all ready before cut-over) → AI-8. CLS / Capacity / D&amp;A / Quality / Compensation re-point together; the cut-over lands at a cycle boundary to honour zone versioning (<code>CC OS §2.4</code>). Redundancy recalibration (AI-6) <em>must</em> be ready at cut-over — concentration math shifts the moment zones coarsen, so a gap masks local monopolies from day one.
+</div>
+<div class="callout">
+<strong>Track B — CSP-facing (parallel).</strong> AI-5: naming scheme + UI re-display can be designed in parallel and ship at/after cut-over once new IDs and names exist. No routing dependency.
+</div>
+<div class="callout">
+<strong>Track C — Proximity (gated, must not block A).</strong> AI-7 decision → (if adopted) D&amp;A OS amendment + founder sign-off → build. Until resolved, routing stays zone-contained at 6&nbsp;km (<code>TRD-DAO-04</code>): "same zone" over-claims proximity in the interim. This is the known risk to carry, and the reason Track C is sequenced after — not within — the migration.
+</div>
+
+<p class="foot">Sources: Capacity &amp; Coverage OS v1.9.1, Demand &amp; Allocation OS v1.9.1, Connection Lifecycle OS v1.7.1 (all LOCKED); CSP Zone Sizing data pack (2026-06-17). Claims tagged <span class="tag os">OS-CITED</span> carry a clause reference; <span class="tag des">DESIGN</span> / <span class="tag pro">PRODUCT</span> / <span class="tag opn">OPEN</span> items are not locked-OS truth. Wiom Internal.</p>
+
+</div>
+</body>
+</html>
